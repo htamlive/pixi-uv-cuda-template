@@ -1,8 +1,9 @@
 # Pixi + uv CUDA template
 
-A small, reproducible Linux x86-64 environment for PyTorch 2.4.1 with CUDA
-12.4. Pixi supplies Python, the CUDA toolkit/NVCC, and uv; uv installs the
-explicit CUDA 12.4 PyTorch wheel.
+A small, easy-to-modify Linux x86-64 environment for PyTorch 2.4.1 with CUDA
+12.4. Pixi supplies uv and the CUDA Toolkit/NVCC. uv reads `.python-version`,
+downloads that managed Python, creates `.venv`, and installs the packages in
+`pyproject.toml`, including the explicit CUDA 12.4 PyTorch wheel.
 
 ## Prerequisites and setup
 
@@ -11,8 +12,8 @@ You need an NVIDIA GPU, a driver compatible with CUDA 12.4, Git, and
 Pixi; no system toolkit is required.
 
 ```bash
-pixi install --locked
-pixi run setup
+pixi install
+pixi run uv sync
 ```
 
 Then verify the actual GPU runtime:
@@ -23,19 +24,17 @@ pixi run check-gpu
 
 ## Customize versions
 
-Keep the constraints in `pixi.toml`, `.python-version`, and `pyproject.toml`
-consistent. When changing CUDA, also change the PyTorch index URL to the wheel
-variant you intend to use. Regenerate and review both lockfiles:
+Set Python in `.python-version`, CUDA tools in `pixi.toml`, and Python packages
+in `pyproject.toml`. When changing CUDA, also change the PyTorch index URL to
+the wheel variant you intend to use. Generated `pixi.lock` and `uv.lock` files
+are intentionally ignored so the template stays simple to edit.
 
-```bash
-pixi lock
-pixi run uv lock
-pixi lock --check
-pixi run uv lock --check
-```
+> **Important:** `CUDA_HOME` points at the Pixi environment because Pixi
+> installs the Toolkit and NVCC. If you remove `cuda-toolkit` or `cuda-nvcc`,
+> also remove `CUDA_HOME` from `pixi.toml`.
 
 The heavier FAISS/PyTorch3D/Detectron2/FlashAttention environment is isolated
-in `examples/research-stack/` and has its own README and locks.
+in `examples/research-stack/` and has its own README.
 
 ## Troubleshooting
 
@@ -46,7 +45,7 @@ in `examples/research-stack/` and has its own README and locks.
 - Extension build fails: check free RAM/disk, compiler output, `CUDA_HOME`, and
   GPU compute-architecture support. The research stack is intentionally not
   part of the minimal default.
-- A locked install fails after edits: regenerate both locks and commit them.
+- An install fails after edits: remove locally generated locks and sync again.
 
 Use GitHub's **Use this template**, fork, or copy the files. This project is
 CC0: use and adapt it freely; no credit is required.
